@@ -27,7 +27,7 @@ class EnvironmentIndicator
         $colorName = $config['colors'][$environment] ?? $config['default_color'] ?? 'purple';
         $shades = Color::all()[$colorName] ?? Color::Purple;
 
-        $version = filled($config['version'] ?? null) ? $config['version'] : config('app.version');
+        $version = $this->resolveVersion($overrides['version'] ?? null);
         $prefix = $config['version_prefixes'][$environment] ?? null;
         $versionLabel = null;
         $hashLength = $config['hash_length'] ?? 5;
@@ -55,6 +55,20 @@ class EnvironmentIndicator
             'secondary' => $secondary,
             'title' => trim(__('environment-indicator::environment-indicator.environment', ['environment' => ucfirst($environment)]) . ' ' . $detail),
         ];
+    }
+
+    /**
+     * Resolves the running version: plugin override, then package config, then app.version.
+     */
+    public function resolveVersion(mixed $override = null): ?string
+    {
+        foreach ([$override, config('environment-indicator.version'), config('app.version')] as $version) {
+            if (filled($version)) {
+                return (string) $version;
+            }
+        }
+
+        return null;
     }
 
     /**

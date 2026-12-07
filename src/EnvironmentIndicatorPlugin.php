@@ -7,6 +7,7 @@ use Filament\Contracts\Plugin;
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Filament\View\PanelsRenderHook;
+use Gesnovasalud\EnvironmentIndicator\Pages\VersionsPage;
 use Illuminate\Support\Facades\Blade;
 
 class EnvironmentIndicatorPlugin implements Plugin
@@ -63,13 +64,15 @@ class EnvironmentIndicatorPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        $panel->renderHook(
-            PanelsRenderHook::BODY_START,
-            fn (): string => Blade::render(
-                '@include("environment-indicator::indicator", ["data" => $data])',
-                ['data' => $this->resolveData()],
-            ),
-        );
+        $panel
+            ->pages([VersionsPage::class])
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn (): string => Blade::render(
+                    '@include("environment-indicator::indicator", ["data" => $data])',
+                    ['data' => $this->resolveData()],
+                ),
+            );
     }
 
     public function boot(Panel $panel): void {}
@@ -87,16 +90,24 @@ class EnvironmentIndicatorPlugin implements Plugin
         return $plugin;
     }
 
+    public function isVisible(): bool
+    {
+        return $this->visible === null
+            ? Filament::auth()->check()
+            : (bool) value($this->visible);
+    }
+
+    public function getCurrentVersion(): ?string
+    {
+        return app(EnvironmentIndicator::class)->resolveVersion(value($this->version));
+    }
+
     /**
-     * @return array{color: string, textColor: string, primary: string, secondary: ?string, title: string}|null
+     * @return array{color: string, textColor: string, primary: string, secondary: ?string, title: string, history_url: ?string}|null
      */
     protected function resolveData(): ?array
     {
-        $isVisible = $this->visible === null
-            ? Filament::auth()->check()
-            : (bool) value($this->visible);
-
-        if (! $isVisible) {
+        if (! $this->isVisible()) {
             return null;
         }
 
@@ -115,6 +126,15 @@ class EnvironmentIndicatorPlugin implements Plugin
             $overrides['show_branch_in'] = $this->shouldShowBranch ? [$environment] : [];
         }
 
-        return app(EnvironmentIndicator::class)->resolve($environment, $overrides);
+        $data = app(EnvironmentIndicator::class)->resolve($environment, $overrides);
+
+        if ($data === null) {
+            return null;
+        }
+
+        return [
+            ...$data,
+            'history_url' => VersionsPage::getBadgeUrl(),
+        ];
     }
 }

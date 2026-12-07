@@ -64,25 +64,38 @@ it('reads the branch from .git/HEAD', function () {
         ->and((new BranchResolver)->resolve($dir . '/missing'))->toBeNull();
 });
 
+it('resolves the version from the override, then the package config, then app.version', function () {
+    config(['app.version' => '1.0.0', 'environment-indicator.version' => null]);
+    $indicator = app(EnvironmentIndicator::class);
+
+    expect($indicator->resolveVersion())->toBe('1.0.0');
+
+    config(['environment-indicator.version' => '2.0.0']);
+
+    expect($indicator->resolveVersion())->toBe('2.0.0')
+        ->and($indicator->resolveVersion('3.0.0'))->toBe('3.0.0')
+        ->and($indicator->resolveVersion(''))->toBe('2.0.0');
+});
+
 it('reads the version from the package config before app.version', function () {
     config(['app.version' => 'v0.0.1', 'environment-indicator.version' => '1.0.0']);
 
     expect(indicator()->resolve('production')['primary'])->toBe('1.0.0');
 });
 
-it('shows the prefixed short hash in dev and demo', function (string $environment, string $version, string $expected) {
+it('shows the prefixed short hash in dev and demo', function (string $environment, string $version, string $expected, string $color) {
     config(['app.version' => $version]);
 
     expect(indicator()->resolve($environment))
-        ->color->toBe(Color::Green[700])
+        ->color->toBe($color)
         ->primary->toBe($expected)
         ->secondary->toBeNull();
 })->with([
-    ['dev', 'dev-1a2b3c4', 'dev-1a2b3'],
-    ['development', 'dev-1a2b3c4', 'dev-1a2b3'],
-    ['demo', 'demo-9f8e7d6', 'demo-9f8e7'],
-    ['demo', '9f8e7d6', 'demo-9f8e7'],
-    ['dev', '1a2b3c4d5e6f7a8b9c0d1a2b3c4d5e6f7a8b9c0d', 'dev-1a2b3'],
+    ['dev', 'dev-1a2b3c4', 'dev-1a2b3', Color::Green[700]],
+    ['development', 'dev-1a2b3c4', 'dev-1a2b3', Color::Green[700]],
+    ['demo', 'demo-9f8e7d6', 'demo-9f8e7', Color::Cyan[700]],
+    ['demo', '9f8e7d6', 'demo-9f8e7', Color::Cyan[700]],
+    ['dev', '1a2b3c4d5e6f7a8b9c0d1a2b3c4d5e6f7a8b9c0d', 'dev-1a2b3', Color::Green[700]],
 ]);
 
 it('formats release tags in production, staging and qa', function (string $environment, string $version, string $expected) {

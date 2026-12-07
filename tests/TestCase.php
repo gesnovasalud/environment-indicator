@@ -14,6 +14,7 @@ use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Gesnovasalud\EnvironmentIndicator\EnvironmentIndicatorServiceProvider;
+use Gesnovasalud\EnvironmentIndicator\Tests\Fixtures\TenantPanelProvider;
 use Gesnovasalud\EnvironmentIndicator\Tests\Fixtures\TestPanelProvider;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -39,6 +40,7 @@ class TestCase extends Orchestra
             WidgetsServiceProvider::class,
             EnvironmentIndicatorServiceProvider::class,
             TestPanelProvider::class,
+            TenantPanelProvider::class,
         ];
     }
 }

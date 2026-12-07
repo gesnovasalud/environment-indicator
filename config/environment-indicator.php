@@ -11,7 +11,7 @@ return [
         'qa' => 'amber',
         'development' => 'green',
         'dev' => 'green',
-        'demo' => 'green',
+        'demo' => 'cyan',
         'local' => 'purple',
     ],
 
@@ -22,6 +22,7 @@ return [
     */
     'shades' => [
         'green' => 700,
+        'cyan' => 700,
     ],
 
     /*
@@ -70,6 +71,17 @@ return [
     | Application version. Reads APP_VERSION and falls back to config('app.version').
     */
     'version' => env('APP_VERSION'),
+
+    /*
+    | GitHub credentials used to make the badge open a release history modal.
+    | These values fall back to the conventional services.github configuration.
+    */
+    'github' => [
+        'repository' => env('GITHUB_REPOSITORY'),
+        'app_id' => env('GITHUB_APP_ID'),
+        'installation_id' => env('GITHUB_APP_INSTALLATION_ID'),
+        'private_key_base64' => env('GITHUB_APP_PRIVATE_KEY_BASE64'),
+    ],
 
     /*
     | Environments in which the indicator is hidden entirely.

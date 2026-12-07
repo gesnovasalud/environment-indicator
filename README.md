@@ -52,11 +52,11 @@ return [
         'qa' => 'amber',
         'development' => 'green',
         'dev' => 'green',
-        'demo' => 'green',
+        'demo' => 'cyan',
         'local' => 'purple',
     ],
     'default_color' => 'purple',
-    'shades' => ['green' => 700],
+    'shades' => ['green' => 700, 'cyan' => 700],
     'dark_text_on' => ['amber', 'yellow', 'lime'],
     'show_version_in' => ['production'],
     'version_prefixes' => ['development' => 'dev', 'dev' => 'dev', 'demo' => 'demo', 'staging' => 'qa', 'qa' => 'qa'],
@@ -101,6 +101,22 @@ EnvironmentIndicatorPlugin::make()
 | `visible(bool\|Closure)` | Replaces the default "authenticated users only" rule |
 
 > The branch is internal information visible to every user who sees the badge. Environments not listed in `hide_branch_in` show it, including custom ones.
+
+When the GitHub App variables below are configured, the badge becomes
+clickable and opens the Filament `/versiones` page automatically. The page is
+only reachable by users who can see the badge (see `visible()`); otherwise it
+returns 403. The release matching the version shown on the badge is marked as
+current, ignoring a leading `v`. Drafts and prereleases are omitted, and
+successful responses are cached for ten minutes.
+The package reads `environment-indicator.github.*` first, then falls back to
+the conventional `services.github.*` values:
+
+```dotenv
+GITHUB_REPOSITORY=your-organization/your-project
+GITHUB_APP_ID=123456
+GITHUB_APP_INSTALLATION_ID=12345678
+GITHUB_APP_PRIVATE_KEY_BASE64=
+```
 
 ## Translations
 
