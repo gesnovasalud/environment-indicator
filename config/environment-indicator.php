@@ -74,13 +74,14 @@ return [
 
     /*
     | GitHub credentials used to make the badge open a release history modal.
-    | These values fall back to the conventional services.github configuration.
+    | The GITHUB_RELEASES_ prefix keeps them apart from other GitHub Apps of
+    | the project, such as the one that creates issues from the logs.
     */
     'github' => [
-        'repository' => env('GITHUB_REPOSITORY'),
-        'app_id' => env('GITHUB_APP_ID'),
-        'installation_id' => env('GITHUB_APP_INSTALLATION_ID'),
-        'private_key_base64' => env('GITHUB_APP_PRIVATE_KEY_BASE64'),
+        'repository' => env('GITHUB_RELEASES_REPOSITORY'),
+        'app_id' => env('GITHUB_RELEASES_APP_ID'),
+        'installation_id' => env('GITHUB_RELEASES_INSTALLATION_ID'),
+        'private_key_base64' => env('GITHUB_RELEASES_PRIVATE_KEY_BASE64'),
     ],
 
     /*

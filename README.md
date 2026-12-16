@@ -108,15 +108,18 @@ only reachable by users who can see the badge (see `visible()`); otherwise it
 returns 403. The release matching the version shown on the badge is marked as
 current, ignoring a leading `v`. Drafts and prereleases are omitted, and
 successful responses are cached for ten minutes.
-The package reads `environment-indicator.github.*` first, then falls back to
-the conventional `services.github.*` values:
+The package reads these variables through `environment-indicator.github.*`:
 
 ```dotenv
-GITHUB_REPOSITORY=your-organization/your-project
-GITHUB_APP_ID=123456
-GITHUB_APP_INSTALLATION_ID=12345678
-GITHUB_APP_PRIVATE_KEY_BASE64=
+GITHUB_RELEASES_REPOSITORY=your-organization/your-project
+GITHUB_RELEASES_APP_ID=123456
+GITHUB_RELEASES_INSTALLATION_ID=12345678
+GITHUB_RELEASES_PRIVATE_KEY_BASE64=
 ```
+
+The `GITHUB_RELEASES_` prefix keeps these credentials apart from other GitHub
+Apps of the project. Since 1.3.0 the `GITHUB_*` names and the
+`services.github.*` configuration are no longer read.
 
 ## Translations
 

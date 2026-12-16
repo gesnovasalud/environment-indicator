@@ -158,14 +158,9 @@ class GitHubReleasesService
             ->timeout(5);
     }
 
-    /**
-     * Reads environment-indicator.github.* and falls back to services.github.*.
-     */
     private function config(string $key): mixed
     {
-        $value = config("environment-indicator.github.{$key}");
-
-        return filled($value) ? $value : config("services.github.{$key}");
+        return config("environment-indicator.github.{$key}");
     }
 
     // Formatting -------------------------------------------------------------
