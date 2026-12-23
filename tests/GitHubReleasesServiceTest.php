@@ -47,6 +47,43 @@ it('returns published releases with their normalized changes', function () {
     ]);
 });
 
+it('skips the lines under hidden release note headings', function () {
+    Http::fake([
+        'api.github.com/app/installations/777/access_tokens' => Http::response(['token' => 'github-token']),
+        'api.github.com/repos/gesnovasalud/cit/releases*' => Http::response([
+            release('1.1.0', 'Release', implode("\n", [
+                '## What\'s Changed',
+                '### Novedades',
+                '* Nuevo reporte by @ana in https://github.com/gesnovasalud/cit/pull/1',
+                '### tareas internas',
+                '* Docker: agrega Reverb by @ana in https://github.com/gesnovasalud/cit/pull/2',
+                '* Proxy: cabecera HSTS by @ana in https://github.com/gesnovasalud/cit/pull/3',
+                '### Otros cambios',
+                '* Corrige filtro by @ana in https://github.com/gesnovasalud/cit/pull/4',
+                '## New Contributors',
+                '* @ana made their first contribution in https://github.com/gesnovasalud/cit/pull/1',
+            ])),
+        ]),
+    ]);
+
+    expect(app(GitHubReleasesService::class)->versions()[0]['changes'])
+        ->toBe(['Nuevo reporte', 'Corrige filtro']);
+});
+
+it('shows every line when no section is hidden', function () {
+    config(['environment-indicator.github.hidden_sections' => []]);
+
+    Http::fake([
+        'api.github.com/app/installations/777/access_tokens' => Http::response(['token' => 'github-token']),
+        'api.github.com/repos/gesnovasalud/cit/releases*' => Http::response([
+            release('1.1.0', 'Release', "### Tareas internas\n* Docker: agrega Reverb\n### Otros cambios\n* Corrige filtro"),
+        ]),
+    ]);
+
+    expect(app(GitHubReleasesService::class)->versions()[0]['changes'])
+        ->toBe(['Docker: agrega Reverb', 'Corrige filtro']);
+});
+
 it('does not request releases until every GitHub setting is configured', function () {
     config(['environment-indicator.github.private_key_base64' => null]);
 
