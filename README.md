@@ -121,6 +121,14 @@ The `GITHUB_RELEASES_` prefix keeps these credentials apart from other GitHub
 Apps of the project. Since 1.3.0 the `GITHUB_*` names and the
 `services.github.*` configuration are no longer read.
 
+Lines under a release notes heading listed in
+`environment-indicator.github.hidden_sections` are left out of the history,
+so the release can list every change while users see only the ones that
+matter to them. The default is `['Tareas internas']`, the section that a
+`.github/release.yml` category with that title builds, for example from a
+`task` label. Headings are compared without case; set it to `[]` to show
+every line.
+
 ## Translations
 
 The badge tooltip is translated (`en`, `es`). Publish them with:

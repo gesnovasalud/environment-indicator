@@ -189,22 +189,47 @@ class GitHubReleasesService
     }
 
     /**
-     * Bullet lines ("- " or "* ") of a release body.
+     * Bullet lines ("- " or "* ") of a release body, skipping the ones under a
+     * heading listed in "github.hidden_sections" (for example the internal
+     * tasks section that GitHub builds from the "task" label).
      *
      * @return array<int, string>
      */
     private function extractChanges(string $body): array
     {
-        preg_match_all('/^\s*[-*]\s+(.+)$/m', $body, $matches);
+        $hiddenSections = collect((array) $this->config('hidden_sections'))
+            ->map(fn (mixed $heading): string => $this->normalizeHeading((string) $heading))
+            ->filter()
+            ->all();
+
+        $changes = [];
+        $hidden = false;
+
+        foreach (preg_split('/\R/', $body) ?: [] as $line) {
+            if (preg_match('/^\s*#{1,6}\s+(.+?)\s*#*\s*$/', $line, $heading)) {
+                $hidden = in_array($this->normalizeHeading($heading[1]), $hiddenSections, true);
+
+                continue;
+            }
+
+            if (! $hidden && preg_match('/^\s*[-*]\s+(.+)$/', $line, $bullet)) {
+                $changes[] = $bullet[1];
+            }
+        }
 
         // GitHub's auto-generated notes end each line with "by @user in <PR url>"
         // and add a line per new contributor: neither means anything to users.
-        return collect($matches[1])
+        return collect($changes)
             ->reject(fn (string $line): bool => str_contains($line, 'made their first contribution'))
             ->map(fn (string $line): string => trim((string) preg_replace('/\s+by @\S+ in \S+$/', '', trim($line))))
             ->filter()
             ->values()
             ->all();
+    }
+
+    private function normalizeHeading(string $heading): string
+    {
+        return mb_strtolower(trim($heading));
     }
 
     /**

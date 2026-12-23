@@ -82,6 +82,14 @@ return [
         'app_id' => env('GITHUB_RELEASES_APP_ID'),
         'installation_id' => env('GITHUB_RELEASES_INSTALLATION_ID'),
         'private_key_base64' => env('GITHUB_RELEASES_PRIVATE_KEY_BASE64'),
+
+        /*
+        | Release notes headings whose lines are not shown in the history, so
+        | the release can list every change while users see only theirs.
+        | Compared without case. The heading and its lines are skipped until
+        | the next heading.
+        */
+        'hidden_sections' => ['Tareas internas'],
     ],
 
     /*
